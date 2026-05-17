@@ -1,0 +1,53 @@
+---
+description: System boundaries and cross-service architecture for ConstrainedPlanner
+alwaysApply: true
+---
+
+# Architecture Rules
+
+## Ownership
+
+- **Next.js (`apps/web`)** owns all persistence through Prisma, all user-facing HTTP APIs, Intervals.icu integration, and UI.
+- **Planner (`apps/planner`)** is stateless: accepts `PlanningRequest` JSON, returns `PlanningResponse` JSON, it exposes only internal optimization endpoints.
+- The planner must not persist generated plans, read user data, call external APIs, or call an LLM.
+- The planner optimizes schedules; it does not own athlete profiles, activity history, authentication, billing, or UI state.
+- Planner endpoints are internal service endpoints and should not be exposed directly to browsers.
+- Python must **never** access the database or import Intervals.icu code/types.
+
+## Planning Flow
+
+1. Web loads constraints + **normalized** activities from Prisma.
+2. Web builds `PlanningRequest` (see `docs/planning_contract.md`).
+3. Web POSTs to planner; validates response with Zod.
+4. Web persists `GeneratedPlan` including validation and explanation facts.
+
+## Intervals.icu
+
+- Code lives only in `apps/web/lib/intervals/`.
+- Map external API shapes → internal domain models before any planning logic.
+- Raw payloads may be stored for debug; **never** send raw payloads to the planner.
+
+## LLM / Chat
+
+- May explain plans using `explanationFacts` and validation.
+- Must **not** generate workouts, assign `candidateId`s, or mutate schedule JSON.
+
+## Contracts
+
+- Version planning JSON (`version` field).
+- Validate at boundaries: Zod (web), Pydantic (planner).
+- Optimizer details: `docs/optimizer_model.md`.
+- Shared contract changes must be reflected in both TypeScript Zod schemas and Python Pydantic models.
+- Do not create ad-hoc duplicate request/response types outside the contract layer.
+- UI components should consume internal view models, not raw Intervals.icu responses.
+
+## Monorepo Layout
+
+```
+apps/web/           # Next.js + Prisma + Intervals.icu integration
+apps/planner/       # FastAPI + OR-Tools CP-SAT
+packages/contracts/ # Shared JSON schemas and contract documentation
+docs/               # Source of truth for product, architecture, and contracts
+```
+
+Do not add database drivers or Prisma to the planner app.

@@ -1,0 +1,78 @@
+---
+description: Next.js App Router conventions for the web app
+globs: apps/web/**/*
+alwaysApply: false
+---
+
+# Next.js Rules
+
+## Stack
+
+- Use Next.js App Router, TypeScript, HeroUI v3, and Tailwind CSS v4.
+- Use Server Components by default.
+- Use `"use client"` only when interactivity, browser state, or HeroUI client behavior requires it.
+- Keep data loading, planner calls, Intervals.icu calls, and Prisma access server-side.
+
+## Server-Only Boundaries
+
+- Server-only modules that access Prisma, Intervals.icu, environment secrets, or the planner service should import `server-only`.
+- Never call Intervals.icu or the planner from client components.
+- Never expose Intervals.icu credentials or `PLANNER_URL` to the browser.
+- Do not prefix server-only variables with `NEXT_PUBLIC_`.
+
+## Data & Planning
+
+- Prisma is the only database access layer.
+- Prisma schema lives in `apps/web/prisma/schema.prisma`.
+- Prisma client setup lives in `apps/web/lib/prisma.ts`.
+- Build `PlanningRequest` in server code, not in the client.
+- Call the planner via server-side `fetch` using `PLANNER_URL`.
+- Reject invalid planner responses before Prisma writes.
+- Store generated plans, workouts, validation results, objective score, and explanation facts via Prisma.
+
+## Route Handlers & Server Actions
+
+- Prefer Route Handlers for external integrations, planner calls, sync operations, and API endpoints.
+- Use Server Actions for simple form mutations where no external service orchestration is needed.
+- Keep orchestration logic in `lib/` modules, not directly inside UI components.
+
+## Validation
+
+- Use **Zod** for API bodies, `PlanningRequest`, `PlanningResponse`, and internal DTOs.
+- Validate incoming request bodies at route boundaries.
+- Validate planner responses before persistence.
+- Keep Zod schemas aligned with shared contracts and Python Pydantic models.
+
+## Intervals.icu
+
+- HTTP client code lives only under `apps/web/lib/intervals/`.
+- Build the Intervals.icu client manually with server-side `fetch`.
+- Do not use an npm Intervals.icu wrapper package.
+- No tokens or external API raw payloads should enter client bundles.
+- Map external Intervals.icu responses to internal domain models before persistence or planning.
+
+## UI
+
+- Show schedule, validation results, objective score, and explanation facts from stored plans.
+- UI components should consume internal view models, not raw Prisma records or raw Intervals.icu responses when a mapping layer is useful.
+- Chat UI calls explanation endpoints only.
+- Chat must not construct workouts, assign candidate IDs, or mutate schedule JSON.
+- Any plan change requested through chat must create a new planning request and go through the planner.
+
+## File Organization
+
+```text
+apps/web/
+  app/             # routes, layouts, route handlers
+  components/      # reusable UI components
+    plan/
+    athlete/
+    ui/
+  lib/
+    prisma.ts      # Prisma client
+    intervals/     # Intervals.icu client + mappers
+    contracts/     # Zod planning schemas
+    domain/        # internal domain types and view models
+    planning/      # build PlanningRequest and call planner
+  prisma/
+    schema.prisma

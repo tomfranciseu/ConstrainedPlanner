@@ -1,0 +1,115 @@
+---
+description: Python FastAPI planner service boundaries
+globs: apps/planner/**/*
+alwaysApply: false
+---
+
+# Planner Service Rules
+
+## Role
+
+- The planner is a stateless FastAPI service for optimization only.
+- MVP endpoint: `POST /optimize/week` accepts `PlanningRequest` and returns `PlanningResponse`.
+- `GET /health` provides liveness.
+- **Pydantic** models must mirror `docs/planning_contract.md` field names exactly.
+- The planner receives normalized planning context only. It must not know about Intervals.icu, Prisma, users, auth, billing, or UI state.
+- Identical requests should produce identical responses unless solver timeout prevents a proven optimum.
+
+## Forbidden
+
+- PostgreSQL, Prisma, SQLAlchemy, psycopg, or any DB client
+- Database dependencies in `pyproject.toml`
+- Imports from `apps/web`
+- Imports from `apps/web/lib/intervals`
+- Intervals.icu HTTP calls or external API types
+- Any external API calls
+- Any LLM calls
+- Natural-language workout generation
+- Persistence of generated plans
+
+## Allowed Dependencies
+
+- FastAPI
+- Pydantic
+- OR-Tools CP-SAT
+- pytest
+- Standard Python library
+- Internal modules only:
+  - `models/`
+  - `optimizer/`
+  - `validation/`
+  - `explanations/`
+
+## Endpoints (MVP)
+
+- `POST /optimize/week` — run the 7-day optimizer and return the full planning response
+- `GET /health` — liveness
+
+Do not add additional endpoints unless required by current docs or explicitly requested.
+
+## Response Requirements
+
+Every response from `POST /optimize/week` must include:
+
+- `version`
+- `status`: `OPTIMAL`, `FEASIBLE`, `INFEASIBLE`, or `ERROR`
+- `schedule`
+- `validation`
+- `objectiveScore`
+- `explanationFacts`
+- `solverMeta`
+
+For `OPTIMAL` and `FEASIBLE`:
+
+- `schedule` must contain selected candidate assignments.
+- `objectiveScore` must be a number.
+- `validation.feasible` must be `true`.
+- Hard violations must be empty.
+
+For `INFEASIBLE`:
+
+- `schedule` must be empty.
+- `objectiveScore` must be `null`.
+- `validation.feasible` must be `false`.
+- Return structured diagnostic hard violations where detectable.
+- Do not return guessed, repaired, or partial schedules.
+
+For `ERROR`:
+
+- `schedule` must be empty.
+- `objectiveScore` must be `null`.
+- Include safe diagnostic details in `solverMeta`.
+- Do not expose stack traces in the API response.
+
+## Validation
+
+- Request validation failures should return HTTP `422` with Pydantic detail.
+- Valid but impossible planning requests should return HTTP `200` with `status = INFEASIBLE`.
+- Unexpected runtime errors should return HTTP `500`.
+- Invalid solver/model states should return a structured `ERROR` response when possible.
+
+## Explanation Facts
+
+- `explanationFacts[]` must be structured codes and values, not user-facing marketing copy.
+- Explanation facts should be stable and machine-readable.
+- The web app or chat layer may turn explanation facts into natural language.
+- The planner must not use an LLM to create explanations.
+
+## State
+
+- The service must not persist plans, requests, or athlete data.
+- No global mutable state except immutable configuration or candidate defaults.
+- Do not cache user-specific planning responses in process memory.
+
+## Testing
+
+- Use pytest.
+- Test Pydantic model validation.
+- Test small solver instances.
+- Test infeasible cases.
+- Test deterministic output for identical input.
+- Test explanation fact generation.
+- No network calls in unit tests.
+- No database calls in unit tests.
+
+See `docs/planning_contract.md` and `docs/optimizer_model.md`.

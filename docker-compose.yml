@@ -1,0 +1,57 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: constrained
+      POSTGRES_PASSWORD: constrained
+      POSTGRES_DB: constrained_planner
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U constrained -d constrained_planner"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  planner:
+    build:
+      context: ./apps/planner
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      PLANNER_API_SECRET: ${PLANNER_API_SECRET:-dev-secret}
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  web:
+    build:
+      context: ./apps/web
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: postgresql://constrained:constrained@postgres:5432/constrained_planner?schema=public
+      PLANNER_URL: http://planner:8000
+      PLANNER_API_SECRET: ${PLANNER_API_SECRET:-dev-secret}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      planner:
+        condition: service_healthy
+
+volumes:
+  postgres_data:

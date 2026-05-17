@@ -1,0 +1,91 @@
+---
+description: Testing standards for TypeScript and Python
+globs: "**/*.{test,spec}.{ts,tsx},**/__tests__/**/*,apps/planner/**/test_*.py,apps/planner/**/tests/**/*"
+alwaysApply: false
+---
+
+# Testing Rules
+
+## General
+
+- No tests should call live Intervals.icu, live LLM APIs, or external network services.
+- Use fixtures for external API responses and planning contracts.
+- Keep unit tests fast, deterministic, and isolated.
+- Prefer small focused tests over large end-to-end tests during MVP.
+- Do not require Docker for normal unit test runs.
+
+## TypeScript (Vitest)
+
+- Colocate tests as `*.test.ts` or under `__tests__/` next to source.
+- Test Zod schemas with valid and invalid fixtures from `docs/planning_contract.md` or `packages/contracts/fixtures/`.
+- Test Intervals.icu mappers with static JSON fixtures.
+- Mock `fetch` for Intervals.icu client tests.
+- Mock planner `fetch` for web planning client and API route tests.
+- Test `PlanningRequest` builder:
+  - normalized activities in
+  - no raw Intervals.icu payloads out
+  - constraints mapped correctly
+  - dates/timezones handled consistently
+- API route tests should validate:
+  - invalid request body handling
+  - planner failure handling
+  - invalid planner response rejection
+  - Prisma writes only after valid planner response
+
+## Python (pytest)
+
+- Tests live under `apps/planner/tests/`.
+- Unit-test Pydantic request/response parsing.
+- Optimizer tests should use small deterministic instances.
+- Optimizer tests must assert:
+  - selected schedule
+  - solver status
+  - objective score where feasible
+  - validation hard violations
+  - explanation facts
+- No database access in planner tests.
+- No HTTP calls to Intervals.icu or other external APIs in planner tests.
+
+## Optimizer Test Cases
+
+MVP optimizer tests must cover:
+
+- unavailable days force REST
+- max weekly duration is respected
+- forbidden candidate IDs are never selected
+- no consecutive hard days
+- swim only on swim-available days
+- max sessions per sport
+- at least one rest or recovery day
+- no hard run the day after long run
+- preferred long bike day soft objective
+- preferred long run day soft objective
+- high-fatigue penalty
+- deterministic output for identical input
+- infeasible input returns:
+  - `status = INFEASIBLE`
+  - empty schedule
+  - `validation.feasible = false`
+  - diagnostic violations where detectable
+
+## Contract Alignment
+
+When changing `PlanningRequest` or `PlanningResponse`, update in the same PR:
+
+- `docs/planning_contract.md`
+- shared JSON schemas in `packages/contracts`
+- TypeScript Zod schemas
+- Python Pydantic models
+- TypeScript tests
+- Python tests
+- contract fixtures
+
+Recommended shared fixtures:
+
+```text
+packages/contracts/fixtures/
+  planning-request.valid.json
+  planning-response.optimal.json
+  planning-response.feasible.json
+  planning-response.infeasible.json
+  planning-response.error.json

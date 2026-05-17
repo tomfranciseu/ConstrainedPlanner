@@ -1,0 +1,126 @@
+---
+description: OR-Tools CP-SAT optimizer implementation rules
+globs: apps/planner/**/optimizer/**/*,apps/planner/**/*solver*
+alwaysApply: false
+---
+
+# Optimizer Rules (CP-SAT)
+
+## Model (MVP)
+
+- Use Google OR-Tools CP-SAT via `ortools.sat.python.cp_model`.
+- MVP horizon is 7 days by default.
+- Tests may use smaller horizons if the model supports parameterized horizon length.
+- Use binary decision variables `x[day, candidate]`.
+- REST is represented as a candidate in `request.candidates`, not as a separate `rest[day]` variable.
+- Exactly one candidate is selected per day.
+- Return at most one main workout per day.
+- Only candidates from `request.candidates` may be selected.
+- Never invent candidates inside the optimizer.
+
+## Hard Constraints
+
+The MVP optimizer must support these hard constraints:
+
+- Exactly one candidate per day.
+- Unavailable days must select a REST candidate.
+- Forbidden candidate IDs must never be selected.
+- Weekly duration must be `<= maxWeeklyMinutes`.
+- `minWeeklyMinutes` is hard only when `constraints.enforceMinimumVolume === true`; otherwise treat target/minimum volume as a soft objective.
+- Maximum hard sessions per week.
+- No consecutive hard days.
+- Swim workouts only on swim-available days.
+- Maximum sessions per sport.
+- At least one REST or recovery day.
+- No hard run the day after a long run.
+- Candidate-specific availability rules must be respected.
+
+See `docs/optimizer_model.md` for exact field names and constraint semantics.
+
+## Soft Constraints / Objective
+
+Use a weighted integer objective. Initial MVP soft constraints:
+
+- Prefer total duration close to `targetWeeklyMinutes`.
+- Prefer long bike on preferred long bike day.
+- Prefer long run on preferred long run day.
+- Prefer balanced swim/bike/run distribution.
+- Prefer variety across workout purposes.
+- Prefer load smoothing across the week.
+- Prefer avoiding key workouts on high-fatigue days.
+- Prefer avoiding long run immediately after long bike, unless explicitly allowed.
+
+Every objective term must have:
+
+- stable `code`
+- integer `weight`
+- computed penalty value
+- contribution to `objectiveScore`
+- corresponding `explanationFacts` entry where useful
+
+## Implementation
+
+- Keep candidate count small for MVP.
+- Prefer linear constraints over complex reification.
+- Use integer units only:
+  - duration in minutes
+  - load as scaled integer if needed
+  - penalties as integers
+- Sort days and candidates before building variables.
+- Solver behavior must be deterministic for identical inputs.
+- Do not use randomization unless an explicit seed is part of the request.
+- Time limit should default to 5–10 seconds.
+- Record `solveTimeMs`, solver status, objective value, and selected candidate IDs in `solverMeta`.
+
+## Status Handling
+
+Map CP-SAT statuses explicitly:
+
+- CP-SAT `OPTIMAL` → response `OPTIMAL`
+- CP-SAT `FEASIBLE` → response `FEASIBLE`
+- CP-SAT `INFEASIBLE` → response `INFEASIBLE`
+- CP-SAT `MODEL_INVALID` or `UNKNOWN` → structured error status according to the planning contract
+
+Do not map `UNKNOWN` to `INFEASIBLE`.
+
+## Outputs
+
+- Map solver assignment to `schedule[]` using dates from `horizon.startDate`.
+- Schedule entries must reference selected `candidateId`s.
+- Schedule entries must not contain invented workouts.
+- Return validation results with stable `code` enums.
+- Return `explanationFacts` derived from selected candidates, satisfied constraints, penalty terms, and known conflicts.
+- For `INFEASIBLE`, return an empty schedule and structured diagnostic violations from pre-solve checks where possible.
+- Do not fabricate a partial schedule unless the response contract explicitly supports partial results.
+
+## Prohibited
+
+- Reading activities from Intervals.icu types.
+- Accessing database records directly.
+- Calling Intervals.icu.
+- Calling an LLM.
+- Returning schedules with multiple main workouts per day.
+- Inventing candidates not in `request.candidates`.
+- Hiding hard-constraint violations as soft penalties.
+
+## Tests
+
+- Use pytest.
+- Use known toy instances, including 3-day cases where helpful.
+- Assert infeasible inputs yield:
+  - `status = INFEASIBLE`
+  - empty schedule
+  - non-empty diagnostic violations when detectable
+- Add tests for:
+  - unavailable days force REST
+  - max weekly duration
+  - forbidden candidate IDs
+  - no consecutive hard days
+  - swim only on swim days
+  - max sessions per sport
+  - preferred long bike day soft objective
+  - preferred long run day soft objective
+  - high-fatigue penalty
+  - deterministic output for identical input
+
+Reference: `docs/optimizer_model.md`.

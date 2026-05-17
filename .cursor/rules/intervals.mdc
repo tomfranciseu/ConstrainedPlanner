@@ -1,0 +1,74 @@
+---
+description: Intervals.icu integration rules (Next.js only)
+globs: apps/web/lib/intervals/**/*
+alwaysApply: false
+---
+
+# Intervals.icu Rules
+
+## Location
+
+All Intervals code under `apps/web/lib/intervals/` only.
+
+Expected structure:
+
+apps/web/lib/intervals/
+  client.ts
+  mapper.ts
+  types.external.ts
+  errors.ts
+
+## Client
+- Build the integration manually with fetch; use no npm Intervals.icu wrapper package.
+- Server-side execution only: route handlers, server actions, or other server-only modules.
+- Do not import Intervals.icu code into client components.
+- Files in this folder must not be imported by "use client" modules.
+- Auth via environment variables; never log tokens.
+- Use INTERVALS_ICU_API_KEY and INTERVALS_ICU_ATHLETE_ID for MVP personal API-key mode.
+- Do not expose Intervals.icu credentials to the browser. Never prefix them with NEXT_PUBLIC_.
+##Types
+- types.external.ts contains narrow API response shapes only.
+- Prefix external API types with Icu, for example IcuActivity.
+- External types should include only fields currently used by the app.
+- Do not model the entire Intervals.icu API upfront.
+- Internal domain types live outside this folder, for example in apps/web/lib/domain/.
+- Internal types such as NormalizedActivity are used by UI, persistence mapping, and planning request construction.
+- Mappers are the only bridge from external Intervals.icu shapes to internal domain types.
+## Mapping
+- Mappers must normalize units explicitly:
+- duration in minutes
+- distance in meters
+- pace in seconds per kilometer where applicable
+- timestamps as ISO strings or Date objects according to the receiving layer
+- Missing optional metrics should become null, not undefined, before persistence.
+- Unknown or unsupported sports should map to OTHER, unless the calling code explicitly requires a supported planning sport.
+- Raw payloads may be kept for debugging, but planning must use normalized fields only.
+## MVP Behavior
+- Read-only: import recent completed activities.
+- Do not implement calendar writes, planned workout push, or workout library writes in the first MVP.
+- Do not call live Intervals.icu APIs in automated tests.
+## Persistence
+- Upsert TrainingActivity records with externalSource = INTERVALS_ICU and externalId for deduplication.
+- Deduplicate activities by (externalSource, externalId).
+- Re-sync should update existing records, not create duplicates.
+- Optional rawPayload may be stored for debugging.
+- Exclude rawPayload from PlanningRequest.
+## Errors
+- Use typed errors such as IntervalsApiError.
+- Map HTTP status codes to user-safe messages in API routes.
+- Handle 401, 403, 404, 429, and 5xx explicitly.
+- Do not implement unbounded retries.
+- Use small bounded retries only for transient 5xx or network failures.
+- Never include API keys or raw auth headers in thrown error messages or logs.
+## Tests
+- Use Vitest and fixture JSON under __fixtures__/intervals/.
+- Mock global.fetch.
+- No live API calls in CI.
+- Mapper tests must cover:
+- supported sports
+- unknown sports
+- missing optional metrics
+- duplicate external IDs
+- unit normalization
+
+See docs/intervals_integration.md.

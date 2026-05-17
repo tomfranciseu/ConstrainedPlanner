@@ -1,0 +1,86 @@
+---
+description: Prisma and PostgreSQL conventions for ConstrainedPlanner
+globs: "**/*.prisma,apps/web/**/prisma/**/*,apps/web/lib/**/*"
+alwaysApply: false
+---
+
+# Prisma Rules
+
+## Scope
+
+- Prisma lives in `apps/web` only.
+- Prisma schema lives at `apps/web/prisma/schema.prisma`.
+- Prisma client setup lives at `apps/web/lib/prisma.ts`.
+- Do not create a Prisma schema, Prisma client, or database access layer in `apps/planner`.
+- PostgreSQL is the sole database.
+- Prisma is the only database access layer for the app.
+
+## Prisma Client
+
+- Use a singleton Prisma client in `apps/web/lib/prisma.ts`.
+- Do not instantiate `new PrismaClient()` directly in route handlers, components, server actions, or utility modules.
+- Do not import Prisma client into client components.
+
+## Schema Conventions
+
+- Use `@id @default(cuid())` for string primary keys unless the project explicitly switches to integers.
+- Stay consistent with primary key strategy across all models.
+- Add `createdAt DateTime @default(now())` and `updatedAt DateTime @updatedAt` on mutable domain models.
+- Define both sides of relations with explicit `@relation` names when multiple relations exist between the same models.
+- Use enums for stable domain values such as `Sport`, `Weekday`, `IntensityLabel`, `PlanStatus`, `ValidationSeverity`, and `ExternalSource`.
+- Use typed columns for fields needed in queries, filters, summaries, reports, or planner inputs.
+- Use `Json` only for raw external payloads, flexible metadata, solver metadata, constraints snapshots, and explanation facts.
+
+## Ownership and Scoping
+
+- `Athlete` is the main planning entity for the MVP.
+- Scope activities, wellness records, constraints, and plans by `athleteId`.
+- If authentication is introduced, add `userId` ownership deliberately and index user-scoped tables.
+- Always query user-owned data through the authenticated user once auth exists.
+- Do not assume global athlete access in multi-user code.
+
+## Imported Data
+
+- Use `TrainingActivity` for normalized completed activities.
+- For imported records, store `externalSource` and `externalId`.
+- Deduplicate Intervals.icu imports with `@@unique([athleteId, externalSource, externalId])`.
+- `TrainingActivity` should contain normalized fields needed for summaries and planning.
+- Optional `rawPayload Json` may be stored for debugging.
+- `rawPayload` must not be used as planner input.
+- Do not mirror Intervals.icu response shapes as Prisma models.
+
+## Plans and Planner Output
+
+- Store planner output across:
+  - `TrainingPlan`
+  - `PlannedWorkout`
+  - `PlanValidationResult`
+- `TrainingPlan` may store `objectiveScore`, `solverStatus`, `solverMeta Json`, and `explanationFacts Json`.
+- `PlannedWorkout` should store selected `candidateId`, date, sport, duration, intensity, title, purpose, and key-workout flag.
+- `PlanValidationResult` should store stable validation codes, severity, and messages.
+- Never persist LLM text as the authoritative schedule.
+- The authoritative schedule is the stored planned workout records produced by the planner.
+
+## Migrations
+
+- One migration per logical schema change.
+- Review generated SQL in development before deploy.
+- Do not edit applied migration files.
+- Keep seed data minimal and deterministic.
+
+## Queries
+
+- Use transactions when upserting activity batches and updating sync metadata such as `lastSyncAt`.
+- Prefer explicit selects for API responses instead of returning full Prisma records.
+- Do not expose raw payloads or internal solver metadata to the UI unless intentionally mapped.
+- Keep query logic in server-side modules only.
+
+## Planning Context
+
+- Aggregate normalized activities in TypeScript when building `PlanningRequest.context`.
+- Do not pass Prisma raw rows to the planner.
+- Do not pass Intervals.icu external types to the planner.
+- Build a clean planning DTO from stored normalized data.
+- Validate the planning DTO with Zod before calling the planner.
+
+See `docs/data_model.md`.

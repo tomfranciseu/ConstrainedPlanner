@@ -1,0 +1,25 @@
+{
+  "name": "constrained-planner",
+  "version": "0.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n web,planner -c blue,green \"npm run dev -w @constrained-planner/web\" \"npm run dev -w @constrained-planner/planner\"",
+    "dev:web": "npm run dev -w @constrained-planner/web",
+    "dev:planner": "npm run dev -w @constrained-planner/planner",
+    "build": "npm run build -w @constrained-planner/web",
+    "lint": "npm run lint -w @constrained-planner/web",
+    "test": "npm run test -w @constrained-planner/web && npm run test -w @constrained-planner/planner",
+    "test:web": "npm run test -w @constrained-planner/web",
+    "test:planner": "npm run test -w @constrained-planner/planner"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
