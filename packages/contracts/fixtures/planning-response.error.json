@@ -1,0 +1,29 @@
+{
+  "version": "1.1",
+  "requestId": "550e8400-e29b-41d4-a716-446655440000",
+  "status": "ERROR",
+  "schedule": [],
+  "validation": {
+    "feasible": false,
+    "hardViolations": [],
+    "warnings": [],
+    "softScores": []
+  },
+  "objectiveScore": null,
+  "explanationFacts": [
+    {
+      "code": "SOLVER_ERROR",
+      "severity": "ERROR",
+      "message": "The solver failed with an internal model error.",
+      "values": {
+        "reason": "MODEL_INVALID"
+      }
+    }
+  ],
+  "solverMeta": {
+    "rawStatus": "ERROR",
+    "solveTimeMs": 5,
+    "objectiveValue": null,
+    "selectedCandidateIds": []
+  }
+}

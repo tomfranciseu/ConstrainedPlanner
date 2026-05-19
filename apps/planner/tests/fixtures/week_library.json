@@ -1,0 +1,112 @@
+{
+  "candidates": [
+    {
+      "id": "BIKE_EASY_60",
+      "sport": "BIKE",
+      "title": "Easy Bike",
+      "durationMinutes": 60,
+      "intensity": "EASY",
+      "purpose": "Aerobic bike",
+      "tags": ["aerobic"],
+      "isKeyWorkout": false,
+      "isLongWorkout": false,
+      "allowedWeekdays": null
+    },
+    {
+      "id": "BIKE_LONG_120",
+      "sport": "BIKE",
+      "title": "Long Bike",
+      "durationMinutes": 120,
+      "intensity": "MODERATE",
+      "purpose": "Long aerobic bike",
+      "tags": ["long"],
+      "isKeyWorkout": true,
+      "isLongWorkout": true,
+      "allowedWeekdays": null
+    },
+    {
+      "id": "BIKE_HARD_75",
+      "sport": "BIKE",
+      "title": "Hard Bike",
+      "durationMinutes": 75,
+      "intensity": "HARD",
+      "purpose": "Threshold bike",
+      "tags": ["hard"],
+      "isKeyWorkout": true,
+      "isLongWorkout": false,
+      "allowedWeekdays": null
+    },
+    {
+      "id": "RUN_EASY_45",
+      "sport": "RUN",
+      "title": "Easy Run",
+      "durationMinutes": 45,
+      "intensity": "EASY",
+      "purpose": "Aerobic run",
+      "tags": ["aerobic"],
+      "isKeyWorkout": false,
+      "isLongWorkout": false,
+      "allowedWeekdays": null
+    },
+    {
+      "id": "RUN_LONG_90",
+      "sport": "RUN",
+      "title": "Long Run",
+      "durationMinutes": 90,
+      "intensity": "MODERATE",
+      "purpose": "Long aerobic run",
+      "tags": ["long"],
+      "isKeyWorkout": true,
+      "isLongWorkout": true,
+      "allowedWeekdays": null
+    },
+    {
+      "id": "RUN_HARD_50",
+      "sport": "RUN",
+      "title": "Hard Run",
+      "durationMinutes": 50,
+      "intensity": "HARD",
+      "purpose": "Hard run",
+      "tags": ["hard"],
+      "isKeyWorkout": true,
+      "isLongWorkout": false,
+      "allowedWeekdays": null
+    },
+    {
+      "id": "SWIM_EASY_40",
+      "sport": "SWIM",
+      "title": "Easy Swim",
+      "durationMinutes": 40,
+      "intensity": "EASY",
+      "purpose": "Technique swim",
+      "tags": ["aerobic"],
+      "isKeyWorkout": false,
+      "isLongWorkout": false,
+      "allowedWeekdays": null
+    },
+    {
+      "id": "SWIM_MOD_45",
+      "sport": "SWIM",
+      "title": "Moderate Swim",
+      "durationMinutes": 45,
+      "intensity": "MODERATE",
+      "purpose": "Moderate swim",
+      "tags": ["moderate"],
+      "isKeyWorkout": false,
+      "isLongWorkout": false,
+      "allowedWeekdays": null
+    },
+    {
+      "id": "REST",
+      "sport": "REST",
+      "title": "Rest Day",
+      "durationMinutes": 0,
+      "intensity": "REST",
+      "purpose": "Recovery",
+      "tags": ["recovery"],
+      "isKeyWorkout": false,
+      "isLongWorkout": false,
+      "allowedWeekdays": null
+    }
+  ]
+}

@@ -78,6 +78,24 @@ Unique: `(userId, externalId, source)`
 | solverMetaJson | json? | |
 | createdAt | | |
 
+### SeasonPlan (macro blueprint)
+
+| Field | Type | Notes |
+|-------|------|-------|
+| id | PK | |
+| athleteId | FK → Athlete | |
+| name | string | |
+| planType | enum | TRIATHLON \| RUNNING \| CYCLING |
+| status | enum | DRAFT \| ACTIVE \| ARCHIVED |
+| seasonStartDate | date | |
+| seasonEndDate | date | |
+
+Children: `SeasonPhase[]`, `SeasonRace[]`, `SupplementSchedule[]`, `TrainingPlan[]`.
+
+### SeasonPhase / SeasonRace / SupplementSchedule
+
+See `docs/season_planning.md`. Phases store `constraintOverrides` JSON and `volumeMultiplier`.
+
 ### PlanGenerationLog (optional MVP)
 
 | Field | Type | Notes |

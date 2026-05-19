@@ -2,20 +2,25 @@
 
 Constraint-based triathlon planning MVP. The web app owns persistence and integrations; the Python planner is a stateless optimizer service.
 
+## Version control
+
+This repo uses **[Jujutsu](https://jj-vcs.github.io/jj/)** (`jj`) in colocated mode with GitHub. Use `jj status`, `jj commit`, and `jj git push` instead of `git` for daily work. See [docs/version_control.md](docs/version_control.md).
+
 ## Documentation
 
 - [Product brief](docs/product_brief.md)
 - [MVP scope](docs/mvp_scope.md)
 - [Architecture](docs/architecture.md)
 - [Planning contract](docs/planning_contract.md)
+- [Season planning](docs/season_planning.md)
 - [API contracts](docs/api_contracts.md)
 
 ## Repository layout
 
 ```text
 apps/web/           Next.js, Prisma, Intervals.icu (future)
-apps/planner/       FastAPI + OR-Tools (optimizer not implemented yet)
-packages/contracts/ Shared schemas and fixtures (future)
+apps/planner/       FastAPI + OR-Tools CP-SAT weekly optimizer
+packages/contracts/ Shared JSON schemas and fixtures
 docs/               Product and technical specs
 ```
 
@@ -33,10 +38,14 @@ docs/               Product and technical specs
    cp .env.example apps/web/.env
    ```
 
-2. Start PostgreSQL:
+2. Start PostgreSQL and apply the schema:
 
    ```bash
    docker compose up postgres -d
+   cd apps/web
+   cp ../../.env.example .env   # set DATABASE_URL
+   npm run prisma:migrate
+   npm run prisma:seed
    ```
 
 3. Install dependencies and run services:
@@ -72,7 +81,7 @@ docs/               Product and technical specs
 docker compose up --build
 ```
 
-Services: `postgres` (5432), `planner` (8000), `web` (3000).
+Services: `postgres` (5433 on host), `planner` (8000), `web` (3000).
 
 ## Boundaries (do not violate)
 

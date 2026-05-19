@@ -17,7 +17,7 @@ alwaysApply: true
 ## Planning Flow
 
 1. Web loads constraints + **normalized** activities from Prisma.
-2. Web builds `PlanningRequest` (see `docs/planning_contract.md`).
+2. Web builds `PlanningRequest` (see `docs/planning_contract.md`). For season-backed weeks, materialize phase/race/supplement rules into constraints and candidates first (see `docs/season_planning.md`).
 3. Web POSTs to planner; validates response with Zod.
 4. Web persists `GeneratedPlan` including validation and explanation facts.
 

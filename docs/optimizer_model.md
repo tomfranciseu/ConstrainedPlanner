@@ -81,6 +81,9 @@ Hard constraints must be satisfied for `status = OPTIMAL` or `status = FEASIBLE`
 | H13 | At least one rest/recovery day | At least one REST or recovery-tagged candidate |
 | H14 | No hard run after long run | A HARD RUN cannot follow a long RUN day |
 | H15 | Candidate-specific allowed weekdays | Respect `candidate.allowedWeekdays` when provided |
+| H16 | Max strength sessions | Count of STRENGTH candidates must be `<= maxStrengthSessions` (v1.1) |
+| H17 | Strength day restriction | When `strengthDays` is non-empty, STRENGTH candidates only on those weekdays (v1.1) |
+| H18 | Minimum strength sessions | When `requiredStrengthSessionsMin` &gt; 0, at least that many STRENGTH sessions (v1.1) |
 
 ### Example Formulations
 

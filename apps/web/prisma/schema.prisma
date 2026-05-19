@@ -1,4 +1,4 @@
-// Prisma models are defined in docs/data_model.md and added in a later task.
+// MVP data model — see docs/data_model.md and docs/api_contracts.md
 
 generator client {
   provider = "prisma-client-js"
@@ -7,4 +7,362 @@ generator client {
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
+}
+
+enum Sport {
+  SWIM
+  BIKE
+  RUN
+  STRENGTH
+  REST
+  OTHER
+}
+
+enum Intensity {
+  REST
+  EASY
+  MODERATE
+  HARD
+  RACE_SPECIFIC
+}
+
+enum Weekday {
+  MONDAY
+  TUESDAY
+  WEDNESDAY
+  THURSDAY
+  FRIDAY
+  SATURDAY
+  SUNDAY
+}
+
+enum PlanStatus {
+  OPTIMAL
+  FEASIBLE
+  INFEASIBLE
+  ERROR
+}
+
+enum ValidationSeverity {
+  INFO
+  WARNING
+  ERROR
+}
+
+enum ExternalSource {
+  INTERVALS_ICU
+}
+
+enum SyncStatus {
+  SUCCESS
+  FAILED
+  PARTIAL
+}
+
+enum IntervalsAuthMode {
+  API_KEY
+  BEARER_TOKEN
+  OAUTH
+}
+
+enum SeasonPlanType {
+  TRIATHLON
+  RUNNING
+  CYCLING
+}
+
+enum SeasonPlanStatus {
+  DRAFT
+  ACTIVE
+  ARCHIVED
+}
+
+enum SeasonPhaseKind {
+  BASE
+  BUILD
+  PEAK
+  TAPER
+  RECOVERY
+  CUSTOM
+}
+
+enum RacePriority {
+  A
+  B
+  C
+}
+
+enum SupplementKind {
+  CORE
+  MOBILITY
+  STRENGTH
+}
+
+model Athlete {
+  id        String   @id @default(cuid())
+  name      String
+  timezone  String   @default("Europe/Brussels")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  constraints         AthleteConstraints?
+  intervalsConnection IntervalsConnection?
+  activities          TrainingActivity[]
+  wellness            DailyWellness[]
+  plans               TrainingPlan[]
+  generationLogs      PlanGenerationLog[]
+  seasonPlans         SeasonPlan[]
+}
+
+model AthleteConstraints {
+  id                      String   @id @default(cuid())
+  athleteId               String   @unique
+  targetWeeklyMinutes     Int
+  minWeeklyMinutes        Int?
+  maxWeeklyMinutes        Int
+  enforceMinimumVolume    Boolean  @default(false)
+  defaultMaxMinutesPerDay Int?
+  maxHardSessions         Int
+  maxRunSessions          Int?
+  maxBikeSessions         Int?
+  maxSwimSessions         Int?
+  availableDays           Json
+  swimDays                Json
+  preferredLongBikeDay    Weekday?
+  preferredLongRunDay     Weekday?
+  unavailableDates        Json
+  restDates               Json
+  forbiddenCandidateIds   Json
+  objectiveWeights        Json?
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt
+
+  athlete Athlete @relation(fields: [athleteId], references: [id], onDelete: Cascade)
+}
+
+model IntervalsConnection {
+  id                String            @id @default(cuid())
+  athleteId         String            @unique
+  externalAthleteId String
+  authMode          IntervalsAuthMode
+  accessTokenRef    String?
+  lastSyncAt        DateTime?
+  lastSyncStatus    SyncStatus?
+  lastSyncMessage   String?
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+
+  athlete Athlete @relation(fields: [athleteId], references: [id], onDelete: Cascade)
+}
+
+model TrainingActivity {
+  id                   String         @id @default(cuid())
+  athleteId            String
+  externalSource       ExternalSource
+  externalId           String
+  sport                Sport
+  startTime            DateTime
+  localDate            DateTime
+  durationMinutes      Int
+  distanceMeters       Float?
+  trainingLoad         Float?
+  intensity            Intensity?
+  avgHeartRate         Int?
+  avgPower             Int?
+  normalizedPower      Int?
+  avgPaceSecondsPerKm  Int?
+  rawPayload           Json?
+  createdAt            DateTime       @default(now())
+  updatedAt            DateTime       @updatedAt
+
+  athlete Athlete @relation(fields: [athleteId], references: [id], onDelete: Cascade)
+
+  @@unique([athleteId, externalSource, externalId])
+  @@index([athleteId, startTime])
+  @@index([athleteId, sport])
+  @@index([athleteId, localDate])
+}
+
+model DailyWellness {
+  id               String   @id @default(cuid())
+  athleteId        String
+  date             DateTime
+  sleepHours       Float?
+  restingHeartRate Int?
+  hrv              Float?
+  fatigueScore     Int?
+  sorenessScore    Int?
+  motivationScore  Int?
+  rawPayload       Json?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  athlete Athlete @relation(fields: [athleteId], references: [id], onDelete: Cascade)
+
+  @@unique([athleteId, date])
+}
+
+model SeasonPlan {
+  id               String           @id @default(cuid())
+  athleteId        String
+  name             String
+  planType         SeasonPlanType
+  status           SeasonPlanStatus @default(DRAFT)
+  seasonStartDate  DateTime
+  seasonEndDate    DateTime
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  athlete     Athlete              @relation(fields: [athleteId], references: [id], onDelete: Cascade)
+  phases      SeasonPhase[]
+  races       SeasonRace[]
+  supplements SupplementSchedule[]
+  plans       TrainingPlan[]
+
+  @@index([athleteId, status])
+  @@index([athleteId, seasonStartDate])
+}
+
+model SeasonPhase {
+  id                  String          @id @default(cuid())
+  seasonPlanId        String
+  orderIndex          Int
+  name                String
+  phaseKind           SeasonPhaseKind
+  startDate           DateTime
+  endDate             DateTime
+  volumeMultiplier    Float           @default(1)
+  constraintOverrides Json            @default("{}")
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
+
+  seasonPlan  SeasonPlan           @relation(fields: [seasonPlanId], references: [id], onDelete: Cascade)
+  supplements SupplementSchedule[]
+  plans       TrainingPlan[]
+
+  @@unique([seasonPlanId, orderIndex])
+  @@index([seasonPlanId, startDate])
+}
+
+model SeasonRace {
+  id           String          @id @default(cuid())
+  seasonPlanId String
+  name         String
+  date         DateTime
+  priority     RacePriority
+  sportFocus   SeasonPlanType?
+  notes        String?
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+
+  seasonPlan SeasonPlan @relation(fields: [seasonPlanId], references: [id], onDelete: Cascade)
+
+  @@index([seasonPlanId, date])
+}
+
+model SupplementSchedule {
+  id                 String         @id @default(cuid())
+  seasonPlanId       String
+  phaseId            String?
+  supplementKind     SupplementKind
+  weekdays           Json
+  minSessionsPerWeek Int
+  maxSessionsPerWeek Int
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+
+  seasonPlan SeasonPlan   @relation(fields: [seasonPlanId], references: [id], onDelete: Cascade)
+  phase      SeasonPhase? @relation(fields: [phaseId], references: [id], onDelete: Cascade)
+
+  @@index([seasonPlanId])
+  @@index([phaseId])
+}
+
+model TrainingPlan {
+  id                      String     @id @default(cuid())
+  athleteId               String
+  requestId               String
+  contractVersion         String
+  status                  PlanStatus
+  startDate               DateTime
+  endDate                 DateTime
+  seasonPlanId            String?
+  seasonPhaseId           String?
+  weekStartDate           DateTime?
+  objectiveScore          Int?
+  solverStatus            String?
+  solverMeta              Json?
+  explanationFacts        Json
+  planningRequestSnapshot Json?
+  createdAt               DateTime   @default(now())
+  updatedAt               DateTime   @updatedAt
+
+  athlete           Athlete                 @relation(fields: [athleteId], references: [id], onDelete: Cascade)
+  seasonPlan        SeasonPlan?             @relation(fields: [seasonPlanId], references: [id], onDelete: SetNull)
+  seasonPhase       SeasonPhase?            @relation(fields: [seasonPhaseId], references: [id], onDelete: SetNull)
+  workouts          PlannedWorkout[]
+  validationResults PlanValidationResult[]
+  generationLogs    PlanGenerationLog[]
+
+  @@index([athleteId, createdAt])
+  @@index([athleteId, startDate])
+  @@index([seasonPlanId, weekStartDate])
+}
+
+model PlannedWorkout {
+  id              String    @id @default(cuid())
+  planId          String
+  date            DateTime
+  candidateId     String
+  sport           Sport
+  title           String
+  durationMinutes Int
+  intensity       Intensity
+  purpose         String
+  isKeyWorkout    Boolean   @default(false)
+  isLongWorkout   Boolean   @default(false)
+  tags            Json?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  plan TrainingPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  @@unique([planId, date])
+  @@index([planId])
+}
+
+model PlanValidationResult {
+  id          String             @id @default(cuid())
+  planId      String
+  severity    ValidationSeverity
+  code        String
+  message     String
+  date        DateTime?
+  candidateId String?
+  details     Json?
+  createdAt   DateTime           @default(now())
+
+  plan TrainingPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  @@index([planId])
+  @@index([severity])
+}
+
+model PlanGenerationLog {
+  id               String   @id @default(cuid())
+  athleteId        String
+  planId           String?
+  requestId        String
+  planningRequest  Json
+  planningResponse Json?
+  durationMs       Int?
+  errorCode        String?
+  errorMessage     String?
+  createdAt        DateTime @default(now())
+
+  athlete Athlete       @relation(fields: [athleteId], references: [id], onDelete: Cascade)
+  plan    TrainingPlan? @relation(fields: [planId], references: [id], onDelete: SetNull)
+
+  @@index([athleteId, createdAt])
+  @@index([requestId])
 }

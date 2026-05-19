@@ -1,0 +1,49 @@
+{
+  "version": "1.1",
+  "requestId": "550e8400-e29b-41d4-a716-446655440000",
+  "status": "OPTIMAL",
+  "schedule": [
+    {
+      "date": "2026-05-19",
+      "candidateId": "RUN_EASY_45",
+      "sport": "RUN",
+      "title": "Easy Run",
+      "durationMinutes": 45,
+      "intensity": "EASY",
+      "purpose": "Aerobic maintenance",
+      "isKeyWorkout": false
+    }
+  ],
+  "validation": {
+    "feasible": true,
+    "hardViolations": [],
+    "warnings": [],
+    "softScores": [
+      {
+        "code": "VOLUME_CLOSENESS",
+        "weight": 10,
+        "penalty": 20,
+        "contribution": 200
+      }
+    ]
+  },
+  "objectiveScore": 247,
+  "explanationFacts": [
+    {
+      "code": "PREFERRED_LONG_BIKE_DAY_USED",
+      "severity": "INFO",
+      "message": "Long bike placed on preferred day.",
+      "date": "2026-05-23",
+      "candidateId": "BIKE_LONG_120",
+      "values": {
+        "preferredDay": "SATURDAY"
+      }
+    }
+  ],
+  "solverMeta": {
+    "rawStatus": "OPTIMAL",
+    "solveTimeMs": 42,
+    "objectiveValue": 247,
+    "selectedCandidateIds": ["RUN_EASY_45"]
+  }
+}

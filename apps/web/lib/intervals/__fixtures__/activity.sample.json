@@ -1,0 +1,17 @@
+{
+  "id": 123456789,
+  "type": "Run",
+  "sport_type": "Run",
+  "start_date_local": "2026-05-16T07:15:00",
+  "moving_time": 2700,
+  "elapsed_time": 2850,
+  "distance": 9200,
+  "icu_training_load": 52,
+  "average_heartrate": 142,
+  "average_watts": null,
+  "weighted_average_watts": null,
+  "normalized_power": null,
+  "average_speed": 3.41,
+  "icu_intensity": 62,
+  "name": "Morning easy run"
+}

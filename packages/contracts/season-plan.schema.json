@@ -1,0 +1,174 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://constrainedplanner.dev/schemas/season-plan.schema.json",
+  "title": "SeasonPlanBlueprint",
+  "description": "Web-only season blueprint. Never POST this document to the planner service.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "id",
+    "athleteId",
+    "name",
+    "planType",
+    "status",
+    "seasonStartDate",
+    "seasonEndDate",
+    "phases",
+    "races",
+    "supplements"
+  ],
+  "properties": {
+    "version": { "const": "1.0" },
+    "id": { "type": "string", "minLength": 1 },
+    "athleteId": { "type": "string", "minLength": 1 },
+    "name": { "type": "string", "minLength": 1 },
+    "planType": {
+      "type": "string",
+      "enum": ["TRIATHLON", "RUNNING", "CYCLING"]
+    },
+    "status": {
+      "type": "string",
+      "enum": ["DRAFT", "ACTIVE", "ARCHIVED"]
+    },
+    "seasonStartDate": { "$ref": "#/$defs/IsoDate" },
+    "seasonEndDate": { "$ref": "#/$defs/IsoDate" },
+    "phases": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/SeasonPhase" }
+    },
+    "races": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/SeasonRace" }
+    },
+    "supplements": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/SupplementSchedule" }
+    }
+  },
+  "$defs": {
+    "IsoDate": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "Weekday": {
+      "type": "string",
+      "enum": [
+        "MONDAY",
+        "TUESDAY",
+        "WEDNESDAY",
+        "THURSDAY",
+        "FRIDAY",
+        "SATURDAY",
+        "SUNDAY"
+      ]
+    },
+    "PhaseConstraintOverrides": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "targetWeeklyMinutes": { "type": "integer", "minimum": 0 },
+        "minWeeklyMinutes": { "type": "integer", "minimum": 0 },
+        "maxWeeklyMinutes": { "type": "integer", "minimum": 0 },
+        "enforceMinimumVolume": { "type": "boolean" },
+        "defaultMaxMinutesPerDay": { "type": "integer", "minimum": 0 },
+        "maxMinutesPerDate": {
+          "type": "object",
+          "additionalProperties": { "type": "integer", "minimum": 0 }
+        },
+        "maxHardSessions": { "type": "integer", "minimum": 0 },
+        "maxRunSessions": { "type": "integer", "minimum": 0 },
+        "maxBikeSessions": { "type": "integer", "minimum": 0 },
+        "maxSwimSessions": { "type": "integer", "minimum": 0 },
+        "maxStrengthSessions": { "type": "integer", "minimum": 0 },
+        "strengthDays": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Weekday" }
+        },
+        "requiredStrengthSessionsMin": { "type": "integer", "minimum": 0 },
+        "preferredLongBikeDay": { "$ref": "#/$defs/Weekday" },
+        "preferredLongRunDay": { "$ref": "#/$defs/Weekday" },
+        "forbiddenCandidateIds": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "swimDays": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Weekday" }
+        },
+        "objectiveWeights": {
+          "type": "object",
+          "additionalProperties": { "type": "number" }
+        }
+      }
+    },
+    "SeasonPhase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "orderIndex",
+        "name",
+        "phaseKind",
+        "startDate",
+        "endDate",
+        "volumeMultiplier",
+        "constraintOverrides"
+      ],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "orderIndex": { "type": "integer", "minimum": 0 },
+        "name": { "type": "string", "minLength": 1 },
+        "phaseKind": {
+          "type": "string",
+          "enum": ["BASE", "BUILD", "PEAK", "TAPER", "RECOVERY", "CUSTOM"]
+        },
+        "startDate": { "$ref": "#/$defs/IsoDate" },
+        "endDate": { "$ref": "#/$defs/IsoDate" },
+        "volumeMultiplier": { "type": "number", "exclusiveMinimum": 0, "maximum": 2 },
+        "constraintOverrides": { "$ref": "#/$defs/PhaseConstraintOverrides" }
+      }
+    },
+    "SeasonRace": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "date", "priority"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "date": { "$ref": "#/$defs/IsoDate" },
+        "priority": { "type": "string", "enum": ["A", "B", "C"] },
+        "sportFocus": {
+          "type": "string",
+          "enum": ["TRIATHLON", "RUNNING", "CYCLING"]
+        },
+        "notes": { "type": "string" }
+      }
+    },
+    "SupplementSchedule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "supplementKind",
+        "weekdays",
+        "minSessionsPerWeek",
+        "maxSessionsPerWeek"
+      ],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "phaseId": { "oneOf": [{ "type": "string", "minLength": 1 }, { "type": "null" }] },
+        "supplementKind": {
+          "type": "string",
+          "enum": ["CORE", "MOBILITY", "STRENGTH"]
+        },
+        "weekdays": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/Weekday" }
+        },
+        "minSessionsPerWeek": { "type": "integer", "minimum": 0 },
+        "maxSessionsPerWeek": { "type": "integer", "minimum": 0 }
+      }
+    }
+  }
+}

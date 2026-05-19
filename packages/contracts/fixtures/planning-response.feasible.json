@@ -1,0 +1,62 @@
+{
+  "version": "1.1",
+  "requestId": "550e8400-e29b-41d4-a716-446655440000",
+  "status": "FEASIBLE",
+  "schedule": [
+    {
+      "date": "2026-05-19",
+      "candidateId": "RUN_EASY_45",
+      "sport": "RUN",
+      "title": "Easy Run",
+      "durationMinutes": 45,
+      "intensity": "EASY",
+      "purpose": "Aerobic maintenance",
+      "isKeyWorkout": false
+    },
+    {
+      "date": "2026-05-20",
+      "candidateId": "REST",
+      "sport": "REST",
+      "title": "Rest Day",
+      "durationMinutes": 0,
+      "intensity": "REST",
+      "purpose": "Recovery",
+      "isKeyWorkout": false
+    }
+  ],
+  "validation": {
+    "feasible": true,
+    "hardViolations": [],
+    "warnings": [
+      {
+        "code": "SOLVER_TIME_LIMIT",
+        "severity": "WARNING",
+        "message": "Optimality not proven within time limit.",
+        "dates": []
+      }
+    ],
+    "softScores": [
+      {
+        "code": "VOLUME_CLOSENESS",
+        "weight": 10,
+        "penalty": 25,
+        "contribution": 250
+      }
+    ]
+  },
+  "objectiveScore": 240,
+  "explanationFacts": [
+    {
+      "code": "FEASIBLE_NOT_OPTIMAL",
+      "severity": "INFO",
+      "message": "A feasible schedule was found without proven optimality.",
+      "values": {}
+    }
+  ],
+  "solverMeta": {
+    "rawStatus": "FEASIBLE",
+    "solveTimeMs": 5000,
+    "objectiveValue": 240,
+    "selectedCandidateIds": ["RUN_EASY_45", "REST"]
+  }
+}

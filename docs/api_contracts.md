@@ -404,6 +404,24 @@ cursor=cuid
 
 ---
 
+## Season planning
+
+See [`season_planning.md`](./season_planning.md). Season blueprints are web-only; weekly generation calls the planner per week.
+
+| Method | Path | Notes |
+|--------|------|-------|
+| POST | `/api/seasons` | Create season; optional `templateId` |
+| GET | `/api/seasons` | List seasons for active athlete |
+| GET | `/api/seasons/:id` | Full blueprint |
+| PUT | `/api/seasons/:id` | Update metadata / status |
+| PUT | `/api/seasons/:id/phases` | Replace phase array |
+| PUT | `/api/seasons/:id/races` | Replace races |
+| PUT | `/api/seasons/:id/supplements` | Replace supplement schedules |
+| POST | `/api/seasons/:id/generate-weeks` | Body: `{ horizonStartDate?, weeks: 1..4 }` |
+| GET | `/api/seasons/:id/plans` | Training plans linked to season |
+
+---
+
 ## Planner Service — Internal Only
 
 The planner service is not exposed to the browser.

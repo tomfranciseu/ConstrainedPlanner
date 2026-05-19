@@ -1,0 +1,36 @@
+{
+  "version": "1.1",
+  "requestId": "550e8400-e29b-41d4-a716-446655440000",
+  "status": "INFEASIBLE",
+  "schedule": [],
+  "validation": {
+    "feasible": false,
+    "hardViolations": [
+      {
+        "code": "NO_AVAILABLE_TRAINING_DAYS",
+        "severity": "ERROR",
+        "message": "No available days can accept non-rest workouts.",
+        "dates": []
+      }
+    ],
+    "warnings": [],
+    "softScores": []
+  },
+  "objectiveScore": null,
+  "explanationFacts": [
+    {
+      "code": "INFEASIBLE_REASON",
+      "severity": "ERROR",
+      "message": "The current constraints leave no feasible training schedule.",
+      "values": {
+        "reason": "NO_AVAILABLE_TRAINING_DAYS"
+      }
+    }
+  ],
+  "solverMeta": {
+    "rawStatus": "INFEASIBLE",
+    "solveTimeMs": 12,
+    "objectiveValue": null,
+    "selectedCandidateIds": []
+  }
+}

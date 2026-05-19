@@ -1,0 +1,169 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://constrainedplanner.dev/schemas/planning-response.schema.json",
+  "title": "PlanningResponse",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "requestId",
+    "status",
+    "schedule",
+    "validation",
+    "objectiveScore",
+    "explanationFacts",
+    "solverMeta"
+  ],
+  "properties": {
+    "version": { "const": "1.1" },
+    "requestId": { "type": "string", "format": "uuid" },
+    "status": { "$ref": "#/$defs/PlanningStatus" },
+    "schedule": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/ScheduledWorkout" }
+    },
+    "validation": { "$ref": "#/$defs/PlanningValidation" },
+    "objectiveScore": {
+      "oneOf": [{ "type": "number" }, { "type": "null" }]
+    },
+    "explanationFacts": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/ExplanationFact" }
+    },
+    "solverMeta": { "$ref": "#/$defs/SolverMeta" }
+  },
+  "$defs": {
+    "PlanningStatus": {
+      "type": "string",
+      "enum": ["OPTIMAL", "FEASIBLE", "INFEASIBLE", "ERROR"]
+    },
+    "Sport": {
+      "type": "string",
+      "enum": ["SWIM", "BIKE", "RUN", "STRENGTH", "REST", "OTHER"]
+    },
+    "Intensity": {
+      "type": "string",
+      "enum": ["REST", "EASY", "MODERATE", "HARD", "RACE_SPECIFIC"]
+    },
+    "ValidationSeverity": {
+      "type": "string",
+      "enum": ["INFO", "WARNING", "ERROR"]
+    },
+    "IsoDate": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "ScheduledWorkout": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "date",
+        "candidateId",
+        "sport",
+        "title",
+        "durationMinutes",
+        "intensity",
+        "purpose",
+        "isKeyWorkout"
+      ],
+      "properties": {
+        "date": { "$ref": "#/$defs/IsoDate" },
+        "candidateId": { "type": "string", "minLength": 1 },
+        "sport": { "$ref": "#/$defs/Sport" },
+        "title": { "type": "string", "minLength": 1 },
+        "durationMinutes": { "type": "integer", "minimum": 0 },
+        "intensity": { "$ref": "#/$defs/Intensity" },
+        "purpose": { "type": "string" },
+        "isKeyWorkout": { "type": "boolean" }
+      }
+    },
+    "PlanningValidation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["feasible", "hardViolations", "warnings", "softScores"],
+      "properties": {
+        "feasible": { "type": "boolean" },
+        "hardViolations": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ValidationIssue" }
+        },
+        "warnings": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ValidationIssue" }
+        },
+        "softScores": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/SoftScore" }
+        }
+      }
+    },
+    "ValidationIssue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "severity", "message"],
+      "properties": {
+        "code": { "type": "string", "minLength": 1 },
+        "severity": { "$ref": "#/$defs/ValidationSeverity" },
+        "message": { "type": "string", "minLength": 1 },
+        "dates": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/IsoDate" }
+        },
+        "candidateId": { "type": "string", "minLength": 1 },
+        "values": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      }
+    },
+    "SoftScore": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "weight", "penalty", "contribution"],
+      "properties": {
+        "code": { "type": "string", "minLength": 1 },
+        "weight": { "type": "number" },
+        "penalty": { "type": "number" },
+        "contribution": { "type": "number" }
+      }
+    },
+    "ExplanationFact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "severity", "message"],
+      "properties": {
+        "code": { "type": "string", "minLength": 1 },
+        "severity": { "$ref": "#/$defs/ValidationSeverity" },
+        "message": { "type": "string", "minLength": 1 },
+        "date": { "$ref": "#/$defs/IsoDate" },
+        "candidateId": { "type": "string", "minLength": 1 },
+        "values": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      }
+    },
+    "SolverMeta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rawStatus",
+        "solveTimeMs",
+        "objectiveValue",
+        "selectedCandidateIds"
+      ],
+      "properties": {
+        "rawStatus": { "type": "string", "minLength": 1 },
+        "solveTimeMs": { "type": "integer", "minimum": 0 },
+        "objectiveValue": {
+          "oneOf": [{ "type": "number" }, { "type": "null" }]
+        },
+        "selectedCandidateIds": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

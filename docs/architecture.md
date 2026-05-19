@@ -111,6 +111,31 @@ sequenceDiagram
   API-->>UI: Stored plan DTO
 ```
 
+### Season → weekly materialization
+
+Season blueprints live in PostgreSQL (`SeasonPlan`, phases, races, supplements). They are **not** sent to the planner.
+
+```mermaid
+sequenceDiagram
+  participant API as Next.js API Route
+  participant DB as Prisma
+  participant R as Season resolver
+  participant P as Planner
+
+  API->>DB: Load SeasonPlan + phases + races + supplements
+  API->>DB: Load AthleteConstraints + activities + wellness
+  loop Each week 1..N
+    API->>R: resolveWeekContext(horizonStartDate)
+    R-->>API: merged constraints + candidates
+    API->>API: buildPlanningRequest v1.1
+    API->>P: POST /optimize/week
+    P-->>API: PlanningResponse
+    API->>DB: Persist TrainingPlan (seasonPlanId)
+  end
+```
+
+See `docs/season_planning.md` and `POST /api/seasons/:id/generate-weeks`.
+
 ---
 
 ## Request Flow: Intervals.icu Sync

@@ -1,0 +1,81 @@
+{
+  "version": "1.0",
+  "id": "season_demo_01",
+  "athleteId": "athlete_01",
+  "name": "2026 Tri Season",
+  "planType": "TRIATHLON",
+  "status": "ACTIVE",
+  "seasonStartDate": "2026-05-19",
+  "seasonEndDate": "2026-09-07",
+  "phases": [
+    {
+      "id": "phase_base",
+      "orderIndex": 0,
+      "name": "Base",
+      "phaseKind": "BASE",
+      "startDate": "2026-05-19",
+      "endDate": "2026-06-29",
+      "volumeMultiplier": 0.9,
+      "constraintOverrides": {
+        "maxHardSessions": 1,
+        "forbiddenCandidateIds": ["RUN_HARD_60", "BIKE_HARD_75"]
+      }
+    },
+    {
+      "id": "phase_build",
+      "orderIndex": 1,
+      "name": "Build",
+      "phaseKind": "BUILD",
+      "startDate": "2026-06-30",
+      "endDate": "2026-08-03",
+      "volumeMultiplier": 1.05,
+      "constraintOverrides": {}
+    },
+    {
+      "id": "phase_taper",
+      "orderIndex": 2,
+      "name": "Taper",
+      "phaseKind": "TAPER",
+      "startDate": "2026-08-04",
+      "endDate": "2026-09-07",
+      "volumeMultiplier": 0.85,
+      "constraintOverrides": {
+        "maxHardSessions": 1
+      }
+    }
+  ],
+  "races": [
+    {
+      "id": "race_a",
+      "name": "Main Triathlon",
+      "date": "2026-08-15",
+      "priority": "A",
+      "sportFocus": "TRIATHLON"
+    },
+    {
+      "id": "race_b",
+      "name": "Tune-up Run",
+      "date": "2026-07-12",
+      "priority": "B",
+      "sportFocus": "RUNNING"
+    }
+  ],
+  "supplements": [
+    {
+      "id": "supp_core",
+      "phaseId": null,
+      "supplementKind": "CORE",
+      "weekdays": ["MONDAY", "WEDNESDAY"],
+      "minSessionsPerWeek": 1,
+      "maxSessionsPerWeek": 2
+    },
+    {
+      "id": "supp_mobility",
+      "phaseId": null,
+      "supplementKind": "MOBILITY",
+      "weekdays": ["FRIDAY"],
+      "minSessionsPerWeek": 1,
+      "maxSessionsPerWeek": 1
+    }
+  ]
+}

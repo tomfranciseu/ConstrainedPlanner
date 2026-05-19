@@ -6,7 +6,7 @@ The web app **builds** `PlanningRequest`.
 The planner **returns** `PlanningResponse`.  
 Neither side should use ad-hoc fields outside this contract.
 
-**Current version:** `1.0`
+**Current version:** `1.1` (weekly planner). Season blueprints use a separate contract — see `docs/season_planning.md`.
 
 ## Contract Principles
 
@@ -55,7 +55,7 @@ INFO | WARNING | ERROR
 
 ```json
 {
-  "version": "1.0",
+  "version": "1.1",
   "requestId": "uuid",
   "athlete": {
     "id": "cuid",
@@ -84,7 +84,10 @@ INFO | WARNING | ERROR
     "maxSwimSessions": 3,
     "preferredLongBikeDay": "SATURDAY",
     "preferredLongRunDay": "SUNDAY",
-    "forbiddenCandidateIds": []
+    "forbiddenCandidateIds": [],
+    "maxStrengthSessions": 2,
+    "strengthDays": ["MONDAY", "WEDNESDAY"],
+    "requiredStrengthSessionsMin": 0
   },
   "candidates": [
     {
@@ -208,7 +211,7 @@ Examples:
 
 ```json
 {
-  "version": "1.0",
+  "version": "1.1",
   "requestId": "uuid",
   "status": "OPTIMAL",
   "schedule": [
@@ -292,7 +295,7 @@ When `status = INFEASIBLE`:
 
 ```json
 {
-  "version": "1.0",
+  "version": "1.1",
   "requestId": "uuid",
   "status": "INFEASIBLE",
   "schedule": [],

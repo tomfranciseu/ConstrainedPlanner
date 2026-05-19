@@ -40,7 +40,7 @@ The MVP targets an age-group triathlete who:
 - wants a practical 7-day rolling plan
 - has real-life availability constraints
 - wants to understand why a plan was generated
-- does not need a full season planner in the first version
+- may use a rolling season blueprint with weekly plan generation (see `docs/season_planning.md`)
 
 ## MVP Wedge
 
@@ -109,8 +109,8 @@ The MVP is intentionally narrow:
 
 ## Non-Goals (MVP)
 
-- Season-long periodization
-- Race-specific taper automation
+- Multi-week CP-SAT (single solve over &gt;7 days)
+- Full season calendar UI (API-first season blueprint is in scope)
 - Writing planned workouts back to Intervals.icu
 - Dynamic or LLM-authored workout generation
 - Multiple workouts per day

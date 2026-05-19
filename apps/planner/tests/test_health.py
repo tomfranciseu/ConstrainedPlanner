@@ -11,6 +11,6 @@ def test_health_returns_ok() -> None:
     assert response.json() == {"status": "ok", "service": "planner"}
 
 
-def test_optimize_week_not_implemented() -> None:
+def test_optimize_week_rejects_invalid_payload() -> None:
     response = client.post("/optimize/week", json={})
-    assert response.status_code == 501
+    assert response.status_code == 422

@@ -1,0 +1,274 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://constrainedplanner.dev/schemas/planning-request.schema.json",
+  "title": "PlanningRequest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "requestId",
+    "athlete",
+    "horizon",
+    "constraints",
+    "candidates",
+    "context"
+  ],
+  "properties": {
+    "version": { "const": "1.1" },
+    "requestId": { "type": "string", "format": "uuid" },
+    "athlete": { "$ref": "#/$defs/AthleteContext" },
+    "horizon": { "$ref": "#/$defs/Horizon" },
+    "constraints": { "$ref": "#/$defs/PlanningConstraints" },
+    "candidates": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/WorkoutCandidate" }
+    },
+    "context": { "$ref": "#/$defs/PlanningContext" },
+    "objectiveWeights": { "$ref": "#/$defs/ObjectiveWeights" }
+  },
+  "$defs": {
+    "Weekday": {
+      "type": "string",
+      "enum": [
+        "MONDAY",
+        "TUESDAY",
+        "WEDNESDAY",
+        "THURSDAY",
+        "FRIDAY",
+        "SATURDAY",
+        "SUNDAY"
+      ]
+    },
+    "Sport": {
+      "type": "string",
+      "enum": ["SWIM", "BIKE", "RUN", "STRENGTH", "REST", "OTHER"]
+    },
+    "Intensity": {
+      "type": "string",
+      "enum": ["REST", "EASY", "MODERATE", "HARD", "RACE_SPECIFIC"]
+    },
+    "IsoDate": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "AthleteContext": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "timezone"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "timezone": { "type": "string", "minLength": 1 }
+      }
+    },
+    "Horizon": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["startDate", "days"],
+      "properties": {
+        "startDate": { "$ref": "#/$defs/IsoDate" },
+        "days": { "type": "integer", "const": 7 }
+      }
+    },
+    "PlanningConstraints": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "availableDays",
+        "unavailableDates",
+        "restDates",
+        "swimDays",
+        "targetWeeklyMinutes",
+        "minWeeklyMinutes",
+        "maxWeeklyMinutes",
+        "enforceMinimumVolume",
+        "defaultMaxMinutesPerDay",
+        "maxMinutesPerDate",
+        "maxHardSessions",
+        "maxRunSessions",
+        "maxBikeSessions",
+        "maxSwimSessions",
+        "forbiddenCandidateIds",
+        "maxStrengthSessions",
+        "strengthDays",
+        "requiredStrengthSessionsMin"
+      ],
+      "properties": {
+        "availableDays": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Weekday" }
+        },
+        "unavailableDates": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/IsoDate" }
+        },
+        "restDates": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/IsoDate" }
+        },
+        "swimDays": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Weekday" }
+        },
+        "targetWeeklyMinutes": { "type": "integer", "minimum": 0 },
+        "minWeeklyMinutes": { "type": "integer", "minimum": 0 },
+        "maxWeeklyMinutes": { "type": "integer", "minimum": 0 },
+        "enforceMinimumVolume": { "type": "boolean" },
+        "defaultMaxMinutesPerDay": { "type": "integer", "minimum": 0 },
+        "maxMinutesPerDate": {
+          "type": "object",
+          "additionalProperties": { "type": "integer", "minimum": 0 }
+        },
+        "maxHardSessions": { "type": "integer", "minimum": 0 },
+        "maxRunSessions": { "type": "integer", "minimum": 0 },
+        "maxBikeSessions": { "type": "integer", "minimum": 0 },
+        "maxSwimSessions": { "type": "integer", "minimum": 0 },
+        "preferredLongBikeDay": { "$ref": "#/$defs/Weekday" },
+        "preferredLongRunDay": { "$ref": "#/$defs/Weekday" },
+        "forbiddenCandidateIds": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "maxStrengthSessions": { "type": "integer", "minimum": 0, "default": 2 },
+        "strengthDays": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Weekday" },
+          "default": []
+        },
+        "requiredStrengthSessionsMin": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 0
+        }
+      }
+    },
+    "WorkoutCandidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "sport",
+        "title",
+        "durationMinutes",
+        "intensity",
+        "purpose",
+        "tags",
+        "isKeyWorkout",
+        "isLongWorkout",
+        "allowedWeekdays"
+      ],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "sport": { "$ref": "#/$defs/Sport" },
+        "title": { "type": "string", "minLength": 1 },
+        "durationMinutes": { "type": "integer", "minimum": 0 },
+        "intensity": { "$ref": "#/$defs/Intensity" },
+        "purpose": { "type": "string" },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "isKeyWorkout": { "type": "boolean" },
+        "isLongWorkout": { "type": "boolean" },
+        "allowedWeekdays": {
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "array",
+              "items": { "$ref": "#/$defs/Weekday" }
+            }
+          ]
+        }
+      }
+    },
+    "PlanningContext": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["recentTraining", "recentLoad", "wellness"],
+      "properties": {
+        "recentTraining": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/RecentTrainingItem" }
+        },
+        "recentLoad": { "$ref": "#/$defs/RecentLoad" },
+        "wellness": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/WellnessItem" }
+        },
+        "season": { "$ref": "#/$defs/SeasonWeekContext" }
+      }
+    },
+    "SeasonWeekContext": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["seasonPlanId", "phaseId", "phaseName", "weekIndexInPhase"],
+      "properties": {
+        "seasonPlanId": { "type": "string", "minLength": 1 },
+        "phaseId": { "type": "string", "minLength": 1 },
+        "phaseName": { "type": "string", "minLength": 1 },
+        "weekIndexInPhase": { "type": "integer", "minimum": 0 },
+        "nearestRace": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "date", "priority", "daysUntil"],
+          "properties": {
+            "name": { "type": "string", "minLength": 1 },
+            "date": { "$ref": "#/$defs/IsoDate" },
+            "priority": { "type": "string", "enum": ["A", "B", "C"] },
+            "daysUntil": { "type": "integer" }
+          }
+        }
+      }
+    },
+    "RecentTrainingItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sport", "date", "durationMinutes", "intensity", "trainingLoad"],
+      "properties": {
+        "sport": { "$ref": "#/$defs/Sport" },
+        "date": { "$ref": "#/$defs/IsoDate" },
+        "durationMinutes": { "type": "integer", "minimum": 0 },
+        "intensity": { "$ref": "#/$defs/Intensity" },
+        "trainingLoad": { "type": "number", "minimum": 0 }
+      }
+    },
+    "RecentLoad": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "runMinutes7d",
+        "bikeMinutes7d",
+        "swimMinutes7d",
+        "totalMinutes7d"
+      ],
+      "properties": {
+        "runMinutes7d": { "type": "integer", "minimum": 0 },
+        "bikeMinutes7d": { "type": "integer", "minimum": 0 },
+        "swimMinutes7d": { "type": "integer", "minimum": 0 },
+        "totalMinutes7d": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "WellnessItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["date", "fatigueScore", "sorenessScore", "sleepHours", "hrv"],
+      "properties": {
+        "date": { "$ref": "#/$defs/IsoDate" },
+        "fatigueScore": { "type": "number" },
+        "sorenessScore": { "type": "number" },
+        "sleepHours": { "type": "number", "minimum": 0 },
+        "hrv": { "oneOf": [{ "type": "number" }, { "type": "null" }] }
+      }
+    },
+    "ObjectiveWeights": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "volumeCloseness": { "type": "number" },
+        "sportDistribution": { "type": "number" },
+        "preferredLongWorkoutDays": { "type": "number" },
+        "loadSmoothing": { "type": "number" },
+        "fatigueAvoidance": { "type": "number" },
+        "variety": { "type": "number" }
+      }
+    }
+  }
+}

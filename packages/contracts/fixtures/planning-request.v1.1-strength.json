@@ -1,0 +1,100 @@
+{
+  "version": "1.1",
+  "requestId": "660e8400-e29b-41d4-a716-446655440001",
+  "athlete": {
+    "id": "athlete_01",
+    "timezone": "Europe/Brussels"
+  },
+  "horizon": {
+    "startDate": "2026-06-02",
+    "days": 7
+  },
+  "constraints": {
+    "availableDays": [
+      "MONDAY",
+      "TUESDAY",
+      "WEDNESDAY",
+      "THURSDAY",
+      "FRIDAY",
+      "SATURDAY",
+      "SUNDAY"
+    ],
+    "unavailableDates": [],
+    "restDates": [],
+    "swimDays": ["TUESDAY", "FRIDAY"],
+    "targetWeeklyMinutes": 420,
+    "minWeeklyMinutes": 300,
+    "maxWeeklyMinutes": 540,
+    "enforceMinimumVolume": false,
+    "defaultMaxMinutesPerDay": 120,
+    "maxMinutesPerDate": {},
+    "maxHardSessions": 2,
+    "maxRunSessions": 4,
+    "maxBikeSessions": 4,
+    "maxSwimSessions": 3,
+    "forbiddenCandidateIds": [],
+    "maxStrengthSessions": 2,
+    "strengthDays": ["MONDAY", "WEDNESDAY", "FRIDAY"],
+    "requiredStrengthSessionsMin": 1
+  },
+  "candidates": [
+    {
+      "id": "REST",
+      "sport": "REST",
+      "title": "Rest Day",
+      "durationMinutes": 0,
+      "intensity": "REST",
+      "purpose": "Recovery",
+      "tags": ["recovery"],
+      "isKeyWorkout": false,
+      "isLongWorkout": false,
+      "allowedWeekdays": null
+    },
+    {
+      "id": "CORE_MOBILITY_25",
+      "sport": "STRENGTH",
+      "title": "Core and Mobility",
+      "durationMinutes": 25,
+      "intensity": "EASY",
+      "purpose": "Core stability and mobility",
+      "tags": ["core", "mobility"],
+      "isKeyWorkout": false,
+      "isLongWorkout": false,
+      "allowedWeekdays": null
+    },
+    {
+      "id": "RUN_EASY_45",
+      "sport": "RUN",
+      "title": "Easy Run",
+      "durationMinutes": 45,
+      "intensity": "EASY",
+      "purpose": "Aerobic maintenance",
+      "tags": ["aerobic"],
+      "isKeyWorkout": false,
+      "isLongWorkout": false,
+      "allowedWeekdays": null
+    }
+  ],
+  "context": {
+    "recentTraining": [],
+    "recentLoad": {
+      "runMinutes7d": 0,
+      "bikeMinutes7d": 0,
+      "swimMinutes7d": 0,
+      "totalMinutes7d": 0
+    },
+    "wellness": [],
+    "season": {
+      "seasonPlanId": "season_01",
+      "phaseId": "phase_base",
+      "phaseName": "Base 1",
+      "weekIndexInPhase": 2,
+      "nearestRace": {
+        "name": "Season A Race",
+        "date": "2026-08-15",
+        "priority": "A",
+        "daysUntil": 74
+      }
+    }
+  }
+}

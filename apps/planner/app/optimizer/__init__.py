@@ -1,1 +1,3 @@
-"""OR-Tools CP-SAT week optimizer (not implemented yet)."""
+from app.optimizer.solver import optimize_week
+
+__all__ = ["optimize_week"]

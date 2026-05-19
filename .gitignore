@@ -46,3 +46,6 @@ yarn-error.log*
 # Misc
 .turbo/
 .vercel
+
+# Jujutsu (jj) — local VCS metadata (colocated with .git)
+.jj/

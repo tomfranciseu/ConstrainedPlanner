@@ -1,0 +1,103 @@
+{
+  "version": "1.1",
+  "requestId": "550e8400-e29b-41d4-a716-446655440000",
+  "athlete": {
+    "id": "athlete_01",
+    "timezone": "Europe/Brussels"
+  },
+  "horizon": {
+    "startDate": "2026-05-19",
+    "days": 7
+  },
+  "constraints": {
+    "availableDays": [
+      "MONDAY",
+      "TUESDAY",
+      "WEDNESDAY",
+      "THURSDAY",
+      "SATURDAY",
+      "SUNDAY"
+    ],
+    "unavailableDates": ["2026-05-20"],
+    "restDates": ["2026-05-20"],
+    "swimDays": ["TUESDAY", "FRIDAY"],
+    "targetWeeklyMinutes": 480,
+    "minWeeklyMinutes": 360,
+    "maxWeeklyMinutes": 600,
+    "enforceMinimumVolume": false,
+    "defaultMaxMinutesPerDay": 120,
+    "maxMinutesPerDate": {
+      "2026-05-23": 180
+    },
+    "maxHardSessions": 2,
+    "maxRunSessions": 4,
+    "maxBikeSessions": 4,
+    "maxSwimSessions": 3,
+    "preferredLongBikeDay": "SATURDAY",
+    "preferredLongRunDay": "SUNDAY",
+    "forbiddenCandidateIds": [],
+    "maxStrengthSessions": 2,
+    "strengthDays": ["MONDAY", "WEDNESDAY"],
+    "requiredStrengthSessionsMin": 0
+  },
+  "candidates": [
+    {
+      "id": "RUN_EASY_45",
+      "sport": "RUN",
+      "title": "Easy Run",
+      "durationMinutes": 45,
+      "intensity": "EASY",
+      "purpose": "Aerobic maintenance",
+      "tags": ["aerobic", "low-impact"],
+      "isKeyWorkout": false,
+      "isLongWorkout": false,
+      "allowedWeekdays": null
+    },
+    {
+      "id": "REST",
+      "sport": "REST",
+      "title": "Rest Day",
+      "durationMinutes": 0,
+      "intensity": "REST",
+      "purpose": "Recovery",
+      "tags": ["recovery"],
+      "isKeyWorkout": false,
+      "isLongWorkout": false,
+      "allowedWeekdays": null
+    }
+  ],
+  "context": {
+    "recentTraining": [
+      {
+        "sport": "RUN",
+        "date": "2026-05-16",
+        "durationMinutes": 45,
+        "intensity": "EASY",
+        "trainingLoad": 52
+      }
+    ],
+    "recentLoad": {
+      "runMinutes7d": 90,
+      "bikeMinutes7d": 120,
+      "swimMinutes7d": 60,
+      "totalMinutes7d": 270
+    },
+    "wellness": [
+      {
+        "date": "2026-05-18",
+        "fatigueScore": 3,
+        "sorenessScore": 2,
+        "sleepHours": 7.5,
+        "hrv": null
+      }
+    ]
+  },
+  "objectiveWeights": {
+    "volumeCloseness": 10,
+    "sportDistribution": 5,
+    "preferredLongWorkoutDays": 8,
+    "loadSmoothing": 3,
+    "fatigueAvoidance": 6,
+    "variety": 2
+  }
+}

@@ -1,0 +1,45 @@
+---
+description: Season blueprint ownership, materialization into weekly PlanningRequest v1.1, and contract checklist
+globs:
+  - apps/web/lib/season/**
+  - apps/web/app/api/seasons/**
+  - apps/web/lib/contracts/season-plan.ts
+  - docs/season_planning.md
+  - packages/contracts/season-plan.schema.json
+---
+
+# Season Planning Rules
+
+## Ownership
+
+- **Season blueprints** are web/Prisma-only. Schema: `packages/contracts/season-plan.schema.json`, Zod: `apps/web/lib/contracts/season-plan.ts`.
+- **Never POST** a season blueprint document to the planner service.
+- The planner stays **stateless** and **weekly** (`horizon.days = 7`).
+
+## Materialization
+
+For each generated week:
+
+1. Load `SeasonPlan` + phases + races + `SupplementSchedule` + `AthleteConstraints`.
+2. `resolveWeekContext` → merged weekly constraints + filtered `candidates[]`.
+3. Build `PlanningRequest` v1.1 via `buildPlanningRequest` (with overrides).
+4. `POST /optimize/week` → validate → persist `TrainingPlan` with `seasonPlanId`.
+
+Precedence: athlete baseline → phase (`volumeMultiplier` + overrides) → race modifiers → supplements → planType forbids.
+
+## Contracts
+
+When changing season or weekly planning fields, update **all** of:
+
+- `docs/season_planning.md` and/or `docs/planning_contract.md`
+- `packages/contracts/*.schema.json` + fixtures
+- `apps/web/lib/contracts/*.ts` (Zod)
+- `apps/planner/app/models.py` (Pydantic) — weekly fields only
+
+## Prohibited
+
+- Multi-week CP-SAT in the planner (orchestrate N weekly calls from web).
+- Sending Intervals.icu raw payloads or season JSON to the planner.
+- LLM-generated phases or candidate IDs.
+
+See `docs/season_planning.md`.
